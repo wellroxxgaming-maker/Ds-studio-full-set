@@ -1,4 +1,4 @@
-name: Build WELL ROXX 01 Design Studio v8 APK
+name: Build WELL ROXX 01 Design Studio v8.2 APK
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Auto Unzip Core Studio v8 ZIP
+      - name: Auto Unzip Core Studio v8.2 ZIP
         run: |
           if [ ! -d "apps/01-design-studio" ]; then
             ZIP_FILE=$(find . -maxdepth 2 -name "*core_studio_v8*.zip" | head -n 1)
@@ -29,6 +29,15 @@ jobs:
               echo "ERROR: No core studio .zip file found in repo!"
               exit 1
             fi
+          fi
+
+      - name: Run C++ Master Automation Bot (Generate Hooks)
+        run: |
+          if [ -f "cpp_automation/wellroxx_master_bot.cpp" ]; then
+            g++ -O2 cpp_automation/wellroxx_master_bot.cpp -o /tmp/wr_bot
+            /tmp/wr_bot
+            mkdir -p apps/01-design-studio/assets
+            cp -f wellroxx_v8_master_hooks.json apps/01-design-studio/assets/ 2>/dev/null || true
           fi
 
       - name: Setup Node.js
@@ -45,10 +54,11 @@ jobs:
       - name: Stage and Build APK
         run: |
           APP_DIR="apps/01-design-studio"
-          mkdir -p "$APP_DIR/www/js/shared" "$APP_DIR/www/shared" "$APP_DIR/www/assets"
+          mkdir -p "$APP_DIR/www/js/shared" "$APP_DIR/www/shared" "$APP_DIR/www/assets" "$APP_DIR/www/blueprints"
           cp -f "$APP_DIR/index.html" "$APP_DIR/manifest.json" "$APP_DIR/www/" 2>/dev/null || true
           cp -f "$APP_DIR/js/"*.js "$APP_DIR/www/js/" 2>/dev/null || true
           cp -f "$APP_DIR/assets/"* "$APP_DIR/www/assets/" 2>/dev/null || true
+          cp -f blueprints/*.json "$APP_DIR/www/blueprints/" 2>/dev/null || true
           cp -f shared/*.js "$APP_DIR/www/shared/" 2>/dev/null || true
           cp -f shared/*.js "$APP_DIR/www/js/shared/" 2>/dev/null || true
 
@@ -64,5 +74,5 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: 01-design-studio-v8-APK
+          name: 01-design-studio-v8_2-APK
           path: apps/01-design-studio/android/app/build/outputs/apk/debug/app-debug.apk
